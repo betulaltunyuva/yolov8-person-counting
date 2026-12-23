@@ -4,6 +4,13 @@ Videodaki insanları **kendi veri setimizle eğitilmiş YOLOv8s** modeliyle bula
 
 YMH463 dönem projesi · Fırat Üniversitesi Teknoloji Fakültesi, Yazılım Mühendisliği Bölümü
 
+## Kısaca
+
+1. **Veri seti:** 24 videodan 1184 görüntü çıkardık ve içlerindeki 20.010 insanı kutuyla etiketledik.
+2. **Model:** YOLOv8s modelini bu veri setiyle eğittik. Model, hiç görmediği test videolarında insanları %94,1 başarıyla (mAP50) buluyor.
+3. **Sistem:** Video yüklenince model her karede insanları bulur, ByteTrack her kişiye bir numara verir, biri önüne geçince kişi yeniden tanınır, sarı çizgiyi geçenler giriş/çıkış olarak bir kez sayılır ve kalabalık DÜŞÜK / ORTA / YÜKSEK olarak gösterilir.
+4. **Sonuç:** Anlık kişi sayısı %91,2, giriş/çıkış sayımı %96,2 doğru.
+
 ---
 
 ## İçindekiler
@@ -192,6 +199,13 @@ python sayim.py video.mp4 --goster --esik 10 20    # işlerken göster, yoğunlu
 
 Ayrıntılı adımlar: `5_sayim_sistemi/NASIL_CALISTIRILIR.txt`.
 
+### Hız hakkında not
+Sonuçlardaki hız (kare başına 55 ms), modelin Intel ekran kartında **OpenVINO** ile çalıştırılmasıyla ölçüldü. Dosya boyutu küçük kalsın diye teslimde yalnızca `4_model/best.pt` var. Bu durumda sistem PyTorch ile işlemcide (CPU) çalışır; sonuçlar aynıdır ama işlem daha yavaştır. OpenVINO modelini oluşturmak için:
+```bash
+yolo export model=4_model/best.pt format=openvino imgsz=960
+```
+Oluşan `4_model/best_openvino_model` klasörünün adını `best_960_openvino_model` yapın. Sistem bu klasörü bulursa ve bilgisayarda Intel ekran kartı varsa onu otomatik kullanır.
+
 ---
 
 ## 6. Değerlendirme kodları
@@ -200,13 +214,13 @@ Bu kodlar `5_sayim_sistemi/` klasöründedir. Veri setinin (`2_veri_seti/`) proj
 
 | Kod | Ne ölçer | Sonuç |
 |---|---|---|
-| `degerlendir_kisi_sayisi.py` | Model tek tek görüntülerde kişi sayısını ne kadar doğru buluyor | %89,9 |
+| `degerlendir_kisi_sayisi.py` | Model tek tek test görüntülerinde kişi sayısını ve yoğunluk seviyesini ne kadar doğru buluyor | kişi sayısı %89,9 · yoğunluk %77 |
 | `degerlendir_video_sayimi.py` | Tam sistem (tespit + takip) test videolarında anlık kişi sayısı | %91,2 |
-| `degerlendir_cizgi_sayimi.py` | Çizgi sayımı, elle sayımla karşılaştırma (`elle_sayim.csv`) | %96,2 |
+| `degerlendir_cizgi_sayimi.py` | Çizgi sayımını elle sayımla (`elle_sayim.csv`) karşılaştırır. Sistemin sayıları arayüzün kaydettiği sonuçtan okunur; bu yüzden video önce arayüzde bir kez analiz edilmelidir | %96,2 |
 | `yeniden_tanima_testi.py` | 24 videoda 2141 yapay saklanma ile yeniden tanıma | yanlış kişi %2,3 |
-| `elle_sayim_hazirla.py` | Elle sayım için yavaşlatılmış video hazırlar | — |
+| `elle_sayim_hazirla.py` | Elle sayım için video hazırlar: orijinal videonun üstüne sayım çizgisini, yön oklarını ve büyük bir süre sayacını çizer. Kutu çizmez; böylece sayan kişi sistemin sonucunu görmeden sayar | — |
 
-Bazı testler kaynak videolara (`1_videolar/`) ihtiyaç duyar. Bu videolar boyutları büyük olduğu için teslim dosyalarına eklenmedi; 2.4'teki adreslerden indirilip `1_videolar/` klasörüne tablodaki adlarla (örneğin `bugis_metro.mp4`) konabilir.
+`degerlendir_video_sayimi.py`, `yeniden_tanima_testi.py` ve `elle_sayim_hazirla.py` kaynak videolara (`1_videolar/`) ihtiyaç duyar. Bu videolar boyutları büyük olduğu için teslim dosyalarına eklenmedi; 2.4'teki adreslerden indirilip `1_videolar/` klasörüne tablodaki adlarla (örneğin `bugis_metro.mp4`) konabilir.
 
 ---
 
