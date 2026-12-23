@@ -1,0 +1,4 @@
+bugis_metro          42 an  ortalama hata  1.38 kişi  doğruluk % 92.2  eğilim +0.62  (farklı kişi: 144)
+istiklal             34 an  ortalama hata  2.68 kişi  doğruluk % 84.7  eğilim -1.74  (farklı kişi: 134)
+yaz_yaya_gecidi     108 an  ortalama hata  1.23 kişi  doğruluk % 92.9  eğilim +0.34  (farklı kişi: 102)
+GENEL (test): anlık kişi sayısı doğruluğu %91.2, eğilim +0.02 kişi (eksi = eksik sayıyor)

@@ -1,8 +1,14 @@
-gradio==6.31.0
-lapx==0.10.0
-numpy==1.26.4
-opencv-python==4.11.0.86
-pandas==2.3.3
+# Akıllı İnsan Sayım ve Yoğunluk Analiz Sistemi - Python paketleri
+# Python 3.10 ile denendi. Kurulum: pip install -r requirements.txt
+ultralytics==8.4.237
 torch==2.14.1
-torchvision==0.29.1
-ultralytics==8.4.163
+torchvision==0.29.2
+openvino==2026.4.1
+gradio==6.33.0
+opencv-python==5.1.0.95
+numpy==2.2.6
+pillow==12.3.0
+lap==0.5.14
+imageio-ffmpeg==0.8.2
+matplotlib==3.10.9
+pandas==2.3.3

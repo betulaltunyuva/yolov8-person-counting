@@ -1,0 +1,8 @@
+# ByteTrack ayarları (kalabalıkta kişilerin numarası (ID) değişmesin diye ayarlandı)
+tracker_type: bytetrack
+track_high_thresh: 0.3   # bu güvenin üstündeki tespitler önce eşleştirilir
+track_low_thresh: 0.1    # düşük güvenli tespitler de (biri öndekinin arkasında kalınca) takibi sürdürmek için kullanılır
+new_track_thresh: 0.5    # yeni bir kişi numarası açmak için gereken güven
+track_buffer: 90         # kaybolan kişi bu kadar işlenen kare hatırlanır (arayüz saniyede ~15 kare işler → ~6 sn)
+match_thresh: 0.85       # eşleştirme eşiği
+fuse_score: True

@@ -1,0 +1,9 @@
+Video: yaz_yaya_gecidi.mp4
+Süre: 54.0 sn
+Giriş →: 9
+Çıkış ←: 7
+Toplam geçiş: 16
+Anlık kişi (ortalama / en fazla): 17.6 / 22
+Takip edilen farklı kişi: 102
+Numarası değişip yeniden tanınan: 7
+Model: OpenVINO (GPU)

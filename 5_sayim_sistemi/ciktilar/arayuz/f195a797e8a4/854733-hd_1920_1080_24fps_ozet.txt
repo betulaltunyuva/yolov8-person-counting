@@ -1,0 +1,9 @@
+Video: 854733-hd_1920_1080_24fps.mp4
+Süre: 32.3 sn
+Giriş →: 25
+Çıkış ←: 16
+Toplam geçiş: 41
+Anlık kişi (ortalama / en fazla): 16.2 / 22
+Takip edilen farklı kişi: 263
+Numarası değişip yeniden tanınan: 1
+Model: PyTorch (CPU)

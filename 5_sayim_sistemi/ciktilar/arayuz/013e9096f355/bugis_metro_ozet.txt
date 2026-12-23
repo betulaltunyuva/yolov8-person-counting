@@ -1,0 +1,9 @@
+Video: bugis_metro.mp4
+Süre: 20.6 sn
+Giriş →: 2
+Çıkış ←: 23
+Toplam geçiş: 25
+Anlık kişi (ortalama / en fazla): 18.2 / 21
+Takip edilen farklı kişi: 144
+Numarası değişip yeniden tanınan: 3
+Model: OpenVINO (GPU)

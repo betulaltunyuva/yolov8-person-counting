@@ -1,0 +1,36 @@
+AKILLI İNSAN SAYIM VE YOĞUNLUK ANALİZ SİSTEMİ - NASIL ÇALIŞTIRILIR
+
+>>> EN KOLAY YOL: ARAYÜZ <<<
+  ARAYUZU_AC.bat dosyasına çift tıkla. Tarayıcıda arayüz açılır (açılmazsa: http://127.0.0.1:7860).
+  (İlk açılışta gerekli programlar bir kere kurulur, birkaç dakika sürer.)
+  1) Videoyu yükle (veya "Video yoksa bir örneğe tıkla" kısmından bir örnek seç).
+  2) "Analiz Et"e bas. Sistem önce insanların yürüme yönüne bakar ve sayım çizgisini
+     kendisi yerleştirir; sonra videoyu işler. İşlerken canlı görüntü ekranda akar.
+  3) Sonuç: sayılmış video, anlık kişi / yoğunluk, giriş-çıkış sayıları, yeniden tanınan kişi
+     sayısı, zamana göre kişi grafiği, yoğunluk ısı haritası, indirilebilir dosyalar.
+  Daha önce analiz edilen video tekrar yüklenirse kayıtlı sonuç hemen gösterilir.
+  Arayüz sonuçları ciktilar\arayuz\<video kimliği>\ klasörüne kaydeder.
+  Kapatmak için siyah pencereyi kapat.
+  Not: Sunumda bilgisayarı prize tak; pilde işlem daha yavaş olur.
+
+----------------------------------------------------------------
+KOMUT SATIRI İLE (isteğe bağlı)
+Python ortamı ARAYUZU_AC.bat ilk açılışta %LOCALAPPDATA%\AkilliInsanSayim\venv içine kurar.
+Bu klasörde PowerShell açıp önce:  & "$env:LOCALAPPDATA\AkilliInsanSayim\venv\Scripts\Activate.ps1"
+
+1) Tek bir videoyu işle:
+     python sayim.py ..\1_videolar\bugis_metro.mp4
+   İşlenirken izlemek için sona --goster ekle (q ile kapanır).
+   Yoğunluk eşikleri:  --esik 10 20   (10'dan az DÜŞÜK, 10-19 ORTA, 20 ve üstü YÜKSEK)
+   Çıktılar ciktilar\ klasörüne gelir: _sonuc.mp4, _zaman.csv, _ozet.txt, _izler.csv,
+   _gecisler.csv, _isi_haritasi.jpg
+
+2) DEĞERLENDİRME KODLARI (sonuçları ciktilar\ klasöründe .txt olarak durur):
+   python degerlendir_kisi_sayisi.py    -> model tek tek resimlerde kişi sayısını ne kadar doğru buluyor
+   python degerlendir_video_sayimi.py   -> tam sistem (tespit + takip) test videolarında anlık kişi
+                                           sayısını ne kadar doğru buluyor        (%91,2)
+   python degerlendir_cizgi_sayimi.py   -> çizgi sayımı, elle sayımla karşılaştırma (%96,2)
+                                           (elle sayılar: elle_sayim.csv, sayım videoları: elle_sayim\
+                                            klasörü, bu videoları hazırlayan kod: elle_sayim_hazirla.py)
+   python yeniden_tanima_testi.py       -> biri önüne geçince kaybolan kişiyi yeniden tanıma testi,
+                                           24 videoda 2141 yapay saklanma (yanlış kişi %2,3)

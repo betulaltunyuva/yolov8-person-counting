@@ -1,0 +1,6 @@
+
+video              yön           elle  sistem  fark  doğruluk
+bugis_metro        Giriş →          2       2    +0    100.0%
+bugis_metro        Çıkış ←         24      23    -1     95.8%
+
+GENEL ÇİZGİ SAYIMI DOĞRULUĞU: %96.2  (toplam mutlak hata 1 / toplam gerçek geçiş 26)

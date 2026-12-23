@@ -1,289 +1,251 @@
-<div align="center">
+# Akıllı İnsan Sayım ve Yoğunluk Analiz Sistemi
 
-# 👥 Smart Human Counting
+Videodaki insanları **kendi veri setimizle eğitilmiş YOLOv8s** modeliyle bulan, **ByteTrack** ile takip eden, biri önüne geçince kişiyi **yeniden tanıyan**, sanal bir çizgiden geçenleri **giriş/çıkış** olarak bir kez sayan ve kalabalığın **yoğunluğunu** (DÜŞÜK / ORTA / YÜKSEK + ısı haritası) ölçen bir bilgisayarlı görü sistemi.
 
-**Counting people in crowded videos with a YOLO model I trained on my own hand-labeled dataset**
-
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![YOLO26](https://img.shields.io/badge/YOLO26n-Fine--Tuned-111F68?style=for-the-badge)
-![Roboflow](https://img.shields.io/badge/Roboflow-Annotation-6706CE?style=for-the-badge&logo=roboflow&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.11-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-![Gradio](https://img.shields.io/badge/Gradio-6.31-FF7C00?style=for-the-badge)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.14-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-
-<br>
-
-<img src="images/demo.gif" width="720" alt="Demo: people detected and tracked with IDs in a crowded street">
-
-<sub>The application running on a test video that was never used for training</sub>
-
-</div>
-
-<br>
-
-<table align="center">
-<tr>
-<td align="center" width="25%"><h2>160</h2>hand-labeled images</td>
-<td align="center" width="25%"><h2>6,306</h2>person annotations</td>
-<td align="center" width="25%"><h2>0.885</h2>test mAP50</td>
-<td align="center" width="25%"><h2>2×</h2>higher recall</td>
-</tr>
-</table>
+YMH463 dönem projesi · Fırat Üniversitesi Teknoloji Fakültesi, Yazılım Mühendisliği Bölümü
 
 ---
 
-## 📖 About
-
-Off-the-shelf detectors struggle in **dense crowds**, where people are small, far away and hidden behind each other. Instead of relying on a pretrained model, I built the whole pipeline myself:
-
-1. 🎞️ **Collected** frames from crowd videos
-2. 🏷️ **Labeled** every person by hand in Roboflow (6,306 boxes)
-3. 🏋️ **Fine-tuned** a YOLO26n detector on this dataset
-4. 🔢 **Deployed** it in a Gradio app that tracks people with ByteTrack and counts each person once
-
-> This project was developed for educational and internship purposes. It is not intended for surveillance, biometric identification, or real-world demographic analysis.
-
----
-
-## 📌 Contents
-
-- [Why Train My Own Model?](#-why-train-my-own-model)
-- [Pipeline](#️-pipeline)
-- [Dataset](#️-dataset)
-- [Training](#️-training)
-- [Results](#-results)
-- [Quick Start](#-quick-start)
-- [Project Structure](#-project-structure)
-- [Technologies](#️-technologies)
-- [Limitations & Future Work](#️-limitations--future-work)
-- [Developer](#-developer)
+## İçindekiler
+1. [Sonuçlar](#1-sonuçlar)
+2. [Veri seti](#2-veri-seti)
+3. [Model eğitimi](#3-model-eğitimi)
+4. [Video analiz sistemi](#4-video-analiz-sistemi)
+5. [Kurulum ve çalıştırma](#5-kurulum-ve-çalıştırma)
+6. [Değerlendirme kodları](#6-değerlendirme-kodları)
+7. [Klasör yapısı](#7-klasör-yapısı)
+8. [Kaynaklar](#8-kaynaklar)
 
 ---
 
-## 🎯 Why Train My Own Model?
+## 1. Sonuçlar
 
-The same test image, the same confidence threshold (0.25), two different models:
+**Modelin testi** (eğitimde hiç kullanılmayan 3 videodan 184 görüntü):
 
-<p align="center">
-  <img src="images/comparison.jpg" width="560" alt="Pretrained COCO model finds 5 people, the fine-tuned model finds 67">
-  <br><sub>This frame contains <b>67</b> labeled people. The pretrained model only finds the 5 largest people in the front.</sub>
-</p>
+| Bölüm | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| Doğrulama | 0,933 | 0,840 | 0,938 | 0,799 |
+| **Test** | **0,907** | **0,881** | **0,941** | **0,780** |
 
-Across the whole test split, fine-tuning **doubled recall** (0.39 → 0.80) and raised **mAP50 from 0.549 to 0.885**:
+**Sistemin testi:**
 
-<p align="center">
-  <img src="images/model_comparison.png" width="720" alt="Metric comparison between the pretrained and fine-tuned models">
-</p>
+| Ölçüm | Sonuç |
+|---|---|
+| Anlık kişi sayısı (3 test videosu, her an etiketle karşılaştırma) | **%91,2** doğru (ortalama hata 1,53 kişi) |
+| Videolara göre | Metro %92,2 · Yaya geçidi %92,9 · İstiklal %84,7 |
+| Giriş/çıkış sayımı (metro videosu, elle sayımla karşılaştırma) | **%96,2** (26 geçişin 25'i; fazla sayma yok) |
+| Yeniden tanıma, yanlış kişiyle eşleştirme (24 videoda 2141 yapay saklanma) | **%2,3** (eski ayarla %14,3) |
+| Yoğunluk seviyesi (184 test görüntüsü) | **%77** (142/184; DÜŞÜK ile YÜKSEK hiç karışmadı) |
+| Hız (dizüstü bilgisayar, OpenVINO) | Kare başına 390 ms → 55 ms; 21 sn'lik video ≈ 21 sn'de işlenir |
 
 ---
 
-## ⚙️ Pipeline
+## 2. Veri seti
 
-```mermaid
-flowchart LR
-    subgraph T [" 🏋️ Training "]
-        direction TB
-        A[🎞️ Crowd videos] -->|extract_frames.py| B[160 frames]
-        B -->|Roboflow| C[🏷️ Labeled dataset<br/>6,306 boxes]
-        C -->|train.py| D[🧠 Fine-tuned YOLO26n<br/>models/best.pt]
-    end
-    subgraph P [" 🖥️ Application "]
-        direction TB
-        E[📤 Uploaded video] --> F[Detect people<br/>in each frame]
-        F --> G[Track with<br/>ByteTrack]
-        G --> H[🔢 Count unique IDs]
-    end
-    T ==>|best.pt| P
+Veri seti **bu proje için tarafımızca oluşturulmuştur**. Hazır bir veri seti kullanılmamıştır.
+
+- **Veri setinin kendisi:** ödevle birlikte ayrı bir dosya olarak teslim edilen `..._YMH463_VeriSeti.zip`. Açıldığında `2_veri_seti/` klasörü çıkar; bu klasör proje köküne konunca kodlar doğrudan çalışır.
+- **Roboflow'daki kopyası:** https://universe.roboflow.com/betul-zibcu/people-counting-hfr9w (sürüm 1, lisans CC BY 4.0)
+
+### 2.1 Özet
+
+| Özellik | Değer |
+|---|---|
+| Kaynak | Pexels'ten ücretsiz lisanslı **24 video** (sabit kamera, 1920×1080) |
+| Ortam türleri (8) | Metro, havalimanı, tren garı, cadde, meydan, kampüs, alışveriş merkezi (AVM), yaya geçidi |
+| Görüntü sayısı | **1184** (1920×1080, JPG) |
+| Etiket sayısı | **20.010** insan kutusu (görüntü başına ortalama ~17 kişi) |
+| Sınıf | Tek sınıf: `person` (sınıf no 0) |
+| Etiket biçimi | YOLO: her görüntü için bir `.txt`, her satır `0 x_merkez y_merkez genişlik yükseklik` (0–1 arası) |
+| Ön işleme | Yalnızca otomatik yönlendirme (Roboflow); veri çoğaltma veri setine uygulanmadı (eğitim sırasında yapıldı) |
+
+### 2.2 Nasıl oluşturuldu?
+
+1. **Video toplama:** Farklı ortamlardan, sabit kamerayla çekilmiş, içinde çok sayıda insan olan 24 video seçildi. Adresleri aşağıdaki tabloda ve `ara_dosyalar/ham_kareler/video_listesi.txt` dosyasında.
+2. **Kare çıkarma:** Art arda gelen kareler birbirinin neredeyse aynısı olduğu için her videodan **0,5 saniyede bir** kare alındı (`ara_dosyalar/ham_kareler/kare_cikar.py`).
+3. **Taslak etiketleme:** Kareler, COCO ile eğitilmiş büyük **YOLOv8x** modeliyle (güven 0,35, IoU 0,6) yalnızca `person` sınıfı için otomatik olarak etiketlendi (`ara_dosyalar/taslak_etiketler/on_etiketle.py`). Bu büyük model yalnızca taslak etiket için kullanıldı; sistemin modeli bu verilerle ayrıca eğitildi.
+4. **Kontrol:** Taslak etiketler **Roboflow**'a yüklenip kontrol edildi ve veri seti YOLOv8 biçiminde dışa aktarıldı.
+5. **Bölme:** Görüntüler **rastgele değil, videolara göre** bölündü. Aynı videonun kareleri hem eğitimde hem testte olsaydı model test sahnesini önceden görmüş olur ve başarı olduğundan yüksek çıkardı (veri sızıntısı). Test videoları eğitimde **hiç** kullanılmadı.
+
+### 2.3 Bölümler
+
+| Bölüm | Video | Görüntü | İnsan kutusu | Videolar |
+|---|---|---|---|---|
+| Eğitim (train) | 16 | 839 | 14.196 | ankara_avm, auckland_1–4, bangkok_havalimani, havalimani_koridor, havalimani_salon, havalimani_yuksek, kampus_1–2, leipzig_gar, londra_noel, meydan, tokyo_gecit, yaya_yuksek |
+| Doğrulama (valid) | 5 | 161 | 2.602 | londra_seri_1–3, havalimani_gelis, guangzhou |
+| Test | 3 | 184 | 3.212 | bugis_metro, yaz_yaya_gecidi, istiklal |
+| **Toplam** | **24** | **1184** | **20.010** | |
+
+Klasör düzeni:
+```
+2_veri_seti/
+├── data.yaml            # sınıf adı ve klasör yolları
+├── train/images, train/labels
+├── valid/images, valid/labels
+└── test/images,  test/labels
 ```
 
-| Step | What happens |
+### 2.4 Videoların kaynakları (Pexels)
+
+| Ad | Adres |
 |---|---|
-| **Frame extraction** | `training/extract_frames.py` samples 80 evenly spaced frames from each training video |
-| **Annotation** | Every visible person is labeled with a bounding box in Roboflow |
-| **Training** | `training/train.py` fine-tunes the COCO-pretrained YOLO26n on the dataset |
-| **Detection** | `app.py` runs `models/best.pt` on every processed frame |
-| **Tracking** | ByteTrack gives each person an ID that stays the same across frames |
-| **Counting** | The number of distinct IDs is the number of unique people in the video |
+| ankara_avm | https://videos.pexels.com/video-files/34892172/14782377_1920_1080_25fps.mp4 |
+| auckland_1 | https://videos.pexels.com/video-files/39174355/16669579_1920_1080_25fps.mp4 |
+| auckland_2 | https://videos.pexels.com/video-files/38765946/16470856_1920_1080_25fps.mp4 |
+| auckland_3 | https://videos.pexels.com/video-files/39174352/16669574_1920_1080_25fps.mp4 |
+| auckland_4 | https://videos.pexels.com/video-files/39174354/16669561_1920_1080_25fps.mp4 |
+| bangkok_havalimani | https://videos.pexels.com/video-files/30386293/13022086_1920_1080_30fps.mp4 |
+| bugis_metro | https://videos.pexels.com/video-files/32416477/13827809_1920_1080_30fps.mp4 |
+| guangzhou | https://videos.pexels.com/video-files/38621265/16403598_1920_1080_50fps.mp4 |
+| havalimani_gelis | https://videos.pexels.com/video-files/19959735/19959735-hd_1920_1080_24fps.mp4 |
+| havalimani_koridor | https://videos.pexels.com/video-files/19959357/19959357-hd_1920_1080_24fps.mp4 |
+| havalimani_salon | https://videos.pexels.com/video-files/32649236/13920803_1920_1080_24fps.mp4 |
+| havalimani_yuksek | https://videos.pexels.com/video-files/37130584/15730043_1920_1080_24fps.mp4 |
+| istiklal | https://videos.pexels.com/video-files/27546197/12164288_1920_1080_30fps.mp4 |
+| kampus_1 | https://videos.pexels.com/video-files/36879534/15622873_1920_1080_60fps.mp4 |
+| kampus_2 | https://videos.pexels.com/video-files/36878016/15622405_1920_1080_60fps.mp4 |
+| leipzig_gar | https://videos.pexels.com/video-files/13272957/13272957-hd_1920_1080_30fps.mp4 |
+| londra_noel | https://videos.pexels.com/video-files/10442925/10442925-hd_1920_1080_15fps.mp4 |
+| londra_seri_1 | https://videos.pexels.com/video-files/5330874/5330874-hd_1920_1080_30fps.mp4 |
+| londra_seri_2 | https://videos.pexels.com/video-files/5330824/5330824-hd_1920_1080_30fps.mp4 |
+| londra_seri_3 | https://videos.pexels.com/video-files/5330835/5330835-hd_1920_1080_30fps.mp4 |
+| meydan | https://videos.pexels.com/video-files/30507204/13070182_1920_1080_60fps.mp4 |
+| tokyo_gecit | https://videos.pexels.com/video-files/38298405/16262175_1920_1080_25fps.mp4 |
+| yaya_yuksek | https://videos.pexels.com/video-files/27700659/12208359_1920_1080_60fps.mp4 |
+| yaz_yaya_gecidi | https://videos.pexels.com/video-files/38045690/16148473_1920_1080_24fps.mp4 |
+
+### 2.5 Sınırlılıklar
+
+- Etiketler otomatik taslaktan geldiği ve hepsi elle düzeltilmediği için arka planda çok küçük görünen bazı kişiler etiketsizdir.
+- Bütün videolar sabit kamerayla çekilmiştir; hareketli kamera görüntüleri yoktur.
 
 ---
 
-## 🗂️ Dataset
+## 3. Model eğitimi
 
-<p align="center">
-  <img src="images/dataset_samples.jpg" width="900" alt="Sample training images with hand-labeled bounding boxes">
-  <br><sub>Training images with their hand-drawn labels. Scenes range from a dozen people to dense crowds.</sub>
-</p>
+Not defteri: `3_egitim/insan_sayim_egitim.ipynb` (Google Colab).
 
-<table>
-<tr>
-<td width="55%" valign="top">
-
-| | |
+| Ayar | Değer |
 |---|---|
-| **Images** | 160 frames from 2 crowd videos |
-| **Annotations** | 6,306 bounding boxes |
-| **Class** | `person` |
-| **People per image** | 8 to 76 (≈ 39 on average) |
-| **Labeling tool** | [Roboflow](https://universe.roboflow.com/betul-zibcu/smart-human-counting-v2/dataset/1) |
-| **Pre-processing** | Auto-orient, resize to 640 (fit within) |
-| **License** | CC BY 4.0 |
+| Model | YOLOv8s (11,1 M parametre), COCO ağırlıklarından **transfer öğrenme** |
+| Girdi boyutu | 960 piksel (uzaktaki küçük insanlar için) |
+| Batch | 16 |
+| Optimizasyon | AdamW, öğrenme oranı 0,002 (Ultralytics otomatik seçti) |
+| Tur (epoch) | 80 hedef, erken durdurma (patience 20) → 73. turda durdu, **en iyi tur 53** |
+| Veri çoğaltma | Mozaik, yatay çevirme, ölçekleme (Ultralytics varsayılanları) |
+| Donanım / süre | Colab T4 GPU · yaklaşık 41 dakika |
 
-</td>
-<td width="45%" valign="top">
+Eğitilmiş model: `4_model/best.pt`.
 
-| Split | Images | Boxes |
+Yeniden eğitmek için:
+- Not defteri veri setini Roboflow'dan indirir. 3. hücreye kendi Roboflow kodunuzu yapıştırın.
+- Ya da `2_veri_seti` klasörünü Colab'a yükleyip 3. hücreyi `from types import SimpleNamespace; dataset = SimpleNamespace(location="/content/2_veri_seti")` satırıyla değiştirin.
+
+Eğitim çıktıları (grafikler, `results.csv`, test tahmin örnekleri) `3_egitim/egitim_sonuclari/` klasöründe; sunum ve rapor grafikleri ise `3_egitim/sunum_grafikleri/` klasöründe.
+
+---
+
+## 4. Video analiz sistemi
+
+Ana kod: `5_sayim_sistemi/sayim.py`. Video yüklenince her karede şu beş adım çalışır:
+
+| Adım | Yöntem | Ayrıntı |
 |---|---|---|
-| 🟩 Train | 112 | 4,332 |
-| 🟨 Validation | 32 | 1,219 |
-| 🟥 Test | 16 | 755 |
-| **Total** | **160** | **6,306** |
+| 1. Tespit | Eğitilmiş YOLOv8s | Yalnızca `person` sınıfı, 960 piksel, düşük güven eşiği (0,1) takipçiye verilir; Intel ekran kartında OpenVINO ile hızlandırılır |
+| 2. Takip | ByteTrack (`takip_ayari.yaml`) | Kalman filtresiyle konum tahmini; güçlü kutular (>0,3) önce, zayıf kutular (0,1–0,3) sonra eşleştirilir; yeni kişi için güven >0,5; kaybolan kişi 90 işlenen kare (~6 sn) hatırlanır. Ek kontrol: bir numara tek karede görüntü boyunun %8'inden fazla zıplarsa numara karışması sayılır |
+| 3. Yeniden tanıma | Kendi katmanımız | Takipçi kaybolan kişiye yeni numara verirse: hızla tahmin edilen konuma yakınlık + gövde ve bacak bölgesinin HSV renk histogramı (Bhattacharyya uzaklığı, eşik 0,35). İki aday çok benziyorsa eşleştirme yapılmaz |
+| 4. Sayım | Sanal çizgi | Kişinin konumu = kutunun alt ortası (ayak noktası). Kişinin başladığı taraf hatırlanır; öbür tarafa geçince yönüne göre **Giriş** ya da **Çıkış** olarak **bir kez** sayılır. Çizgi çevresinde tampon bölge vardır. Çizgi, ilk 4 saniyedeki yürüme yönüne göre otomatik yerleştirilir |
+| 5. Yoğunluk | Kural tabanlı | Anlık kişi sayısı = son 1 saniyedeki kutu sayılarının **ortancası (medyan)**. 10'dan az **DÜŞÜK**, 10–19 **ORTA**, 20 ve üstü **YÜKSEK**. Ayak noktalarından ısı haritası (8×8 piksel ızgara + Gauss bulanıklaştırma) |
 
-The full dataset is included in [`dataset/`](dataset) and is ready to use with `dataset/data.yaml`.
+**Çıktılar:**
+- Sayılmış video (`_sonuc.mp4`)
+- Saniye saniye kişi, yoğunluk ve giriş/çıkış (`_zaman.csv`)
+- Geçiş listesi (`_gecisler.csv`)
+- Kişi izleri (`_izler.csv`)
+- Özet (`_ozet.txt`)
+- Isı haritası (`_isi_haritasi.jpg`)
 
-</td>
-</tr>
-</table>
+**Arayüz:** `5_sayim_sistemi/arayuz.py` (Gradio). Video yüklenir, "Analiz Et"e basılır. Sayım canlı izlenir; sonunda sonuç kartları, zaman grafiği ve ısı haritası gösterilir.
 
 ---
 
-## 🏋️ Training
+## 5. Kurulum ve çalıştırma
 
-The model was fine-tuned on a Google Colab GPU, starting from the COCO-pretrained YOLO26 nano checkpoint (transfer learning).
+**Gereksinimler:** Windows 10/11, Python 3.10 veya üstü. Ekran kartı gerekmez; Intel ekran kartı varsa OpenVINO kullanılır, yoksa işlem işlemcide (CPU) yapılır.
 
-<p align="center">
-  <img src="images/training_curves.png" width="900" alt="Validation mAP and box loss over 50 epochs">
-</p>
+### En kolay yol (Windows)
+`ARAYUZU_AC.bat` dosyasına çift tıklayın.
+- İlk açılışta gerekli paketler `%LOCALAPPDATA%\AkilliInsanSayim\venv` içine bir kez kurulur; bu birkaç dakika sürer.
+- Sonra tarayıcıda arayüz açılır. Kendiliğinden açılmazsa: http://127.0.0.1:7860
 
-| Hyperparameter | Value |
-|---|---|
-| Base model | `yolo26n.pt` (COCO-pretrained) |
-| Epochs | 50 (best checkpoint: epoch 38) |
-| Batch size | 16 |
-| Image size | 640 |
-| Optimizer | `auto` (Ultralytics default) |
-| Hardware | Google Colab GPU, ≈ 2.5 minutes |
-| Framework | Ultralytics 8.4.163 |
-
-Accuracy climbs quickly in the first 20 epochs and levels off after epoch 30. The full per-epoch log is in [`results/results.csv`](results/results.csv).
-
-To retrain the model:
-
+### Komut satırı
 ```bash
-python training/train.py
-```
-
----
-
-## 📊 Results
-
-| Model | Split | Precision | Recall | mAP50 | mAP50-95 |
-|---|---|---|---|---|---|
-| Pretrained YOLO26n (COCO) | Test | 0.790 | 0.394 | 0.549 | 0.340 |
-| **Fine-tuned (`best.pt`)** | Validation | 0.872 | 0.807 | 0.885 | 0.621 |
-| **Fine-tuned (`best.pt`)** | **Test** | **0.860** | **0.803** | **0.885** | **0.588** |
-
-For every uploaded video, the application returns:
-
-- 🎬 an annotated video with bounding boxes, track IDs and live counts
-- 📋 a summary table with the **number of unique people** and the **highest number of people in a single frame**
-
----
-
-## 🚀 Quick Start
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/betulaltunyuva/yolov8-person-counting.git
-cd yolov8-person-counting
-
-# 2. Create and activate a virtual environment
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux / macOS
-
-# 3. Install the dependencies
+venv\Scripts\activate
 pip install -r requirements.txt
 
-# 4. Start the application
-python app.py
+cd 5_sayim_sistemi
+python arayuz.py                                   # arayüz
+python sayim.py video.mp4                          # tek video; çıktılar ciktilar/ klasörüne
+python sayim.py video.mp4 --goster --esik 10 20    # işlerken göster, yoğunluk eşikleri
 ```
 
-Open `http://127.0.0.1:7861` in your browser, upload an MP4 video and wait for the analysis to finish. The custom model is loaded from `models/best.pt`, so no extra download is needed.
+Ayrıntılı adımlar: `5_sayim_sistemi/NASIL_CALISTIRILIR.txt`.
 
 ---
 
-## 📁 Project Structure
+## 6. Değerlendirme kodları
 
-```text
-yolov8-person-counting/
-├── app.py                   # Gradio app: detection + tracking + counting
-├── models/
-│   └── best.pt              # Fine-tuned YOLO26n weights
-├── dataset/
-│   ├── data.yaml            # Dataset configuration
-│   ├── train/               # 112 images + labels
-│   ├── valid/               # 32 images + labels
-│   └── test/                # 16 images + labels
-├── training/
-│   ├── extract_frames.py    # Samples frames from the training videos
-│   └── train.py             # Fine-tunes YOLO26n on the dataset
-├── results/
-│   └── results.csv          # Per-epoch training log
-├── images/                  # Figures used in this README
-└── requirements.txt
+Bu kodlar `5_sayim_sistemi/` klasöründedir. Veri setinin (`2_veri_seti/`) proje kökünde olması gerekir. Sonuçlar `5_sayim_sistemi/ciktilar/` klasörüne `.txt` / `.csv` olarak yazılır.
+
+| Kod | Ne ölçer | Sonuç |
+|---|---|---|
+| `degerlendir_kisi_sayisi.py` | Model tek tek görüntülerde kişi sayısını ne kadar doğru buluyor | %89,9 |
+| `degerlendir_video_sayimi.py` | Tam sistem (tespit + takip) test videolarında anlık kişi sayısı | %91,2 |
+| `degerlendir_cizgi_sayimi.py` | Çizgi sayımı, elle sayımla karşılaştırma (`elle_sayim.csv`) | %96,2 |
+| `yeniden_tanima_testi.py` | 24 videoda 2141 yapay saklanma ile yeniden tanıma | yanlış kişi %2,3 |
+| `elle_sayim_hazirla.py` | Elle sayım için yavaşlatılmış video hazırlar | — |
+
+Bazı testler kaynak videolara (`1_videolar/`) ihtiyaç duyar. Bu videolar boyutları büyük olduğu için teslim dosyalarına eklenmedi; 2.4'teki adreslerden indirilip `1_videolar/` klasörüne tablodaki adlarla (örneğin `bugis_metro.mp4`) konabilir.
+
+---
+
+## 7. Klasör yapısı
+
+```
+Akilli_Insan_Sayim/
+├── README.md                  # bu dosya
+├── requirements.txt           # Python paketleri
+├── ARAYUZU_AC.bat             # arayüzü açar (çift tıkla)
+├── 2_veri_seti/               # veri seti (ayrı teslim: ..._VeriSeti.zip)
+├── 3_egitim/
+│   ├── insan_sayim_egitim.ipynb   # Colab'da eğitim
+│   ├── insan_sayim_sunum.ipynb    # sonuç grafikleri
+│   ├── egitim_sonuclari/          # eğitim ve test çıktıları
+│   └── sunum_grafikleri/          # rapor/sunum grafikleri, 0_sonuclar.txt
+├── 4_model/
+│   └── best.pt                # eğitilmiş YOLOv8s (en iyi tur)
+├── 5_sayim_sistemi/
+│   ├── sayim.py               # sistemin kalbi: tespit + takip + yeniden tanıma + sayım + yoğunluk
+│   ├── arayuz.py              # Gradio web arayüzü
+│   ├── takip_ayari.yaml       # ByteTrack ayarları
+│   ├── degerlendir_*.py, yeniden_tanima_testi.py, elle_sayim_hazirla.py
+│   ├── elle_sayim.csv         # elle sayım sonuçları
+│   ├── ciktilar/              # ölçüm sonuçları
+│   └── NASIL_CALISTIRILIR.txt
+└── ara_dosyalar/              # veri setini hazırlama kodları
+    ├── ham_kareler/kare_cikar.py, video_listesi.txt
+    └── taslak_etiketler/on_etiketle.py
 ```
 
 ---
 
-## 🛠️ Technologies
+## 8. Kaynaklar
 
-| Technology | Purpose |
-|---|---|
-| **Roboflow** | Dataset annotation and export |
-| **Ultralytics YOLO26** | Model training and person detection |
-| **ByteTrack** | Multi-object tracking across frames |
-| **OpenCV** | Frame extraction, video processing and drawing |
-| **PyTorch** | Deep-learning runtime |
-| **Gradio** | Web interface |
-| **Pandas** | Summary table |
-
----
-
-## ⚠️ Limitations & Future Work
-
-**Limitations**
-
-- **Small dataset:** 160 images from only two videos, so the model may not generalize to very different scenes, camera angles or lighting.
-- **Optimistic scores:** Train, validation and test frames come from the same two videos. Part of the gain over the pretrained model comes from adapting to these specific scenes, and scores on completely new videos are likely to be lower.
-- **Over-counting:** Unique counts depend on the tracker keeping the same ID for each person. Occlusion, people leaving and re-entering the frame, or missed detections can create extra IDs.
-- **Speed vs. accuracy:** To run faster, the app downscales the video (`RESIZE_DIV = 6`) and skips every second frame (`FRAME_STEP = 2`), which makes small or distant people harder to detect.
-
-**Future work**
-
-- [ ] Add frames from more videos and scenes, and split the data by video instead of by frame
-- [ ] Evaluate on completely unseen videos with ground-truth counts
-- [ ] Reduce ID switches by tuning the tracker
-- [ ] Add line-crossing (in / out) counting
-- [ ] Make confidence and IoU thresholds adjustable in the interface
-
----
-
-## 💻 Developer
-
-<table>
-<tr>
-<td>
-
-**Betül Altunyuva**
-Software Engineering Student
-GitHub: [@betulaltunyuva](https://github.com/betulaltunyuva)
-
-</td>
-</tr>
-</table>
-
-<div align="center">
-
-⭐ If you found this project useful, consider giving it a star!
-
-</div>
+1. Redmon, J. vd. (2016). You Only Look Once: Unified, Real-Time Object Detection. CVPR.
+2. Jocher, G., Chaurasia, A., Qiu, J. (2023). Ultralytics YOLOv8. https://github.com/ultralytics/ultralytics
+3. Zhang, Y. vd. (2022). ByteTrack: Multi-Object Tracking by Associating Every Detection Box. ECCV.
+4. Wojke, N., Bewley, A., Paulus, D. (2017). Simple Online and Realtime Tracking with a Deep Association Metric (DeepSORT). ICIP.
+5. Li, Y., Zhang, X., Chen, D. (2018). CSRNet: Dilated CNNs for Understanding Highly Congested Scenes. CVPR.
+6. Lin, T.-Y. vd. (2014). Microsoft COCO: Common Objects in Context. ECCV.
+7. Intel OpenVINO Toolkit · Gradio · Roboflow belgeleri. Videolar: Pexels (ücretsiz lisans).

@@ -1,0 +1,27 @@
+AKILLI İNSAN SAYIM VE YOĞUNLUK ANALİZ SİSTEMİ
+
+>>> Çalıştırmak için: ARAYUZU_AC.bat dosyasına çift tıkla. <<<
+
+1_videolar\        Veri seti için toplanan 24 video (sabit kamera, farklı ortamlar, Pexels)
+2_veri_seti\       Etiketli veri seti (YOLOv8 formatı, tek sınıf: person)
+                   train 839 / valid 161 / test 184 görüntü, VİDEO (sahne) bazlı bölme:
+                   test videoları (bugis_metro, yaz_yaya_gecidi, istiklal) eğitimde hiç kullanılmadı
+3_egitim\          insan_sayim_egitim.ipynb  -> Colab'da modelin eğitildiği not defteri
+                   insan_sayim_sunum.ipynb   -> sonuç grafikleri (açınca görünür)
+                   egitim_sonuclari\         -> eğitim ve test çıktıları (grafikler, tahmin örnekleri)
+                   sunum_grafikleri\         -> sunuma konacak seçilmiş grafikler + 0_sonuclar.txt
+4_model\           best.pt -> eğitilmiş YOLOv8s modeli (en iyi tur), last.pt -> son tur
+                   best_640/960_openvino_model -> aynı modelin Intel ekran kartında hızlı çalışan hâli
+5_sayim_sistemi\   ARAYUZU_AC.bat -> arayüzü açar
+                   arayuz.py -> web arayüzü (çizgiyi otomatik yerleştirir, canlı görüntü, sonuç kartları)
+                   sayim.py  -> sistemin kalbi: tespit + takip (ByteTrack) + yeniden tanıma
+                                + çizgi ile giriş/çıkış sayımı + yoğunluk + ısı haritası
+                   takip_ayari.yaml -> takipçi (ByteTrack) ayarları
+                   degerlendir_*.py, yeniden_tanima_testi.py -> başarı ölçümleri
+                   elle_sayim\, elle_sayim.csv, elle_sayim_hazirla.py -> elle sayım (doğruluk için)
+                   ciktilar\ -> ölçüm sonuçları (.txt) ve arayüzün kayıtlı analizleri
+                   NASIL_CALISTIRILIR.txt -> ayrıntılı çalıştırma adımları
+ara_dosyalar\      Veri setini hazırlarken kullanılan kodlar:
+                   ham_kareler\kare_cikar.py      -> videolardan 0,5 saniyede bir kare çıkarır
+                   ham_kareler\video_listesi.txt  -> videoların indirildiği adresler (kaynak)
+                   taslak_etiketler\on_etiketle.py -> ilk taslak etiketleri üretir, Roboflow'a yüklenir

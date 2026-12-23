@@ -1,0 +1,12 @@
+AKILLI İNSAN SAYIM - YOLOv8s EĞİTİM SONUÇLARI
+Veri seti: 1184 görüntü (train 839 / valid 161 / test 184), tek sınıf: person
+Model: YOLOv8s, imgsz 960, 73 epoch (erken durdu, en iyi epoch 53), T4 GPU'da 0,68 saat
+
+TEST SETİ (modelin hiç görmediği 3 video: yaz_yaya_gecidi, bugis_metro, istiklal)
+184 görüntü, 3212 kişi
+Precision : 0.907
+Recall    : 0.881
+mAP50     : 0.941
+mAP50-95  : 0.780
+
+DOĞRULAMA SETİ (valid): Precision 0.933, Recall 0.840, mAP50 0.938, mAP50-95 0.798

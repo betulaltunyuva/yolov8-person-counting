@@ -1,0 +1,18 @@
+YAPAY SAKLANMA TESTİ: 24 video, 2141 saklanma durumu (2128 tanesinde yakında başka insanlar da var)
+
+    yarıçap renk eşiği  renk ölçüsü  pay |  DOĞRU  YANLIŞ  KAÇIRMA  Y.ALARM | puan
+0.30+0.40·sn       0.35  gövde+bacak  0.2 |  48.8%    2.3%    48.9%     4.5% | 0.352
+0.30+0.40·sn       0.35  gövde+bacak  0.1 |  48.9%    2.3%    48.7%     4.6% | 0.351
+0.30+0.40·sn       0.35  gövde+bacak  0.0 |  49.0%    2.6%    48.4%     4.7% | 0.346
+0.45+0.40·sn       0.35  gövde+bacak  0.2 |  48.9%    2.5%    48.6%     4.9% | 0.342
+0.45+0.40·sn       0.35  gövde+bacak  0.1 |  49.1%    2.5%    48.3%     5.0% | 0.341
+0.30+0.60·sn       0.35  gövde+bacak  0.2 |  48.9%    2.5%    48.5%     5.1% | 0.337
+0.30+0.40·sn       0.30  gövde+bacak  0.1 |  40.1%    1.2%    58.7%     2.0% | 0.337
+0.45+0.40·sn       0.35  gövde+bacak  0.0 |  49.3%    2.7%    48.0%     5.1% | 0.337
+0.30+0.40·sn       0.30  gövde+bacak  0.2 |  40.0%    1.2%    58.8%     2.0% | 0.337
+0.30+0.40·sn       0.30  gövde+bacak  0.0 |  40.1%    1.3%    58.6%     2.0% | 0.335
+0.60+0.40·sn       0.35  gövde+bacak  0.2 |  49.0%    2.5%    48.5%     5.3% | 0.334
+0.30+0.60·sn       0.35  gövde+bacak  0.1 |  49.1%    2.7%    48.2%     5.2% | 0.333
+
+Önceki ayar (metro videosuna göre seçilen): DOĞRU 66.7%, YANLIŞ 14.3%, KAÇIRMA 19.0%, Y.ALARM 40.5%
+SEÇİLEN AYAR: yarıçap 0.3+0.4·sn, renk eşiği 0.35, renk ölçüsü 'gövde+bacak', belirsizlik payı 0.2
